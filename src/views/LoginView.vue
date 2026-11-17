@@ -170,7 +170,7 @@ const textareaCls = cx(inputCls, "h-auto min-h-20 py-2.5 leading-snug");
             <ChoiceGroup v-model="f.heardFrom" :options="HEARD_FROM" label="How did you hear about us? (optional)" />
             <label class="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-muted">
               <input v-model="f.acknowledged" type="checkbox" class="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#e07a5f]" />
-              <span>I understand SMilestones gives estimates to help us plan. It isn't financial advice.</span>
+              <span>I understand the numbers here are estimates to guide our planning, and I'll check official figures (HDB, CPF) before making big decisions.</span>
             </label>
           </template>
 
