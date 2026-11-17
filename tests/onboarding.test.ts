@@ -35,6 +35,14 @@ describe("sign-up steps", () => {
     expect(validateStep(1, { ...filled(), age: "15" })).toMatch(/age/i);
   });
 
+  it("handles the number a number input produces, and an emptied box", () => {
+    // Vue's v-model on <input type="number"> gives a number, or "" when cleared
+    expect(parseAge(20 as unknown as string)).toBe(20);
+    expect(validateStep(1, { ...filled(), age: 20 as unknown as string })).toBeNull();
+    expect(parseAge(null)).toBeNull();
+    expect(parseAge(undefined)).toBeNull();
+  });
+
   it("needs a role, how long together, and a life stage", () => {
     expect(validateStep(1, { ...filled(), role: "" })).toBeTruthy();
     expect(validateStep(1, { ...filled(), relationshipLength: "" })).toBeTruthy();

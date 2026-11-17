@@ -131,9 +131,11 @@ export const emptySignup = (): SignupForm => ({
   acknowledged: false,
 });
 
-export const parseAge = (raw: string): number | null => {
-  if (!/^\d{1,3}$/.test(raw.trim())) return null;
-  const n = Number(raw);
+/** Accepts text or a number: a `type="number"` input hands Vue a number, not a string. */
+export const parseAge = (raw: string | number | null | undefined): number | null => {
+  const s = String(raw ?? "").trim();
+  if (!/^\d{1,3}$/.test(s)) return null;
+  const n = Number(s);
   return n >= MIN_AGE && n <= MAX_AGE ? n : null;
 };
 
