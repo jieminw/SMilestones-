@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { LogOut, RotateCcw, Settings } from "lucide-vue-next";
 import { useApp } from "@/stores/app";
@@ -39,6 +39,17 @@ const isActive = (href: string) => {
   return route.path === href || route.path.startsWith(href + "/");
 };
 
+const navEl = ref<HTMLElement | null>(null);
+// the menu scrolls sideways on a phone: keep the current tab visible instead of leaving it off-screen
+watch(
+  () => [route.path, route.query.from, route.query.kind, app.ready],
+  async () => {
+    await nextTick();
+    navEl.value?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  },
+  { immediate: true },
+);
+
 async function leave() {
   if (app.mode === "demo") app.leaveDemo();
   else await app.signOut();
@@ -55,12 +66,12 @@ async function leave() {
   <div v-else class="min-h-screen">
     <header class="sticky top-0 z-40 border-b border-ink/10 bg-cream/85 backdrop-blur-md">
       <div class="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 lg:h-[68px] lg:flex-nowrap lg:px-6 lg:py-0">
-        <RouterLink to="/home" class="flex shrink-0 items-center gap-2.5" aria-label="SMilestones home">
+        <RouterLink to="/home" class="flex h-11 shrink-0 items-center gap-2.5" aria-label="SMilestones home">
           <Logo :size="30" />
           <span class="font-serif hidden text-[21px] 2xl:inline"><span class="text-who-a">S</span>Milestones</span>
         </RouterLink>
 
-        <nav class="order-3 flex w-full items-center gap-1 overflow-x-auto pb-1 lg:order-none lg:mx-auto lg:w-auto lg:overflow-visible lg:pb-0">
+        <nav ref="navEl" class="order-3 flex w-full items-center gap-1 overflow-x-auto pb-1 lg:order-none lg:mx-auto lg:w-auto lg:overflow-visible lg:pb-0">
           <RouterLink
             v-for="item in NAV"
             :key="item.href"
@@ -85,13 +96,13 @@ async function leave() {
               v-for="(p, i) in app.demoPeople"
               :key="p.id"
               type="button"
-              :class="cx('flex cursor-pointer items-center gap-1.5 rounded-[3px] py-0.5 pr-2.5 pl-0.5 text-xs font-medium transition-colors', p.id === app.meId ? 'bg-ink text-white' : 'text-ink hover:bg-white/10')"
+              :class="cx('flex h-9 cursor-pointer items-center gap-1.5 rounded-[3px] pr-2.5 pl-1.5 text-xs font-medium transition-colors', p.id === app.meId ? 'bg-ink text-white' : 'text-ink hover:bg-white/10')"
               @click="app.switchUser(p.id)"
             >
               <Avatar :name="p.display_name" :who="i === 0 ? 'a' : 'b'" :size="22" />
               <span class="hidden 2xl:inline">{{ firstName(p) }}</span>
             </button>
-            <button type="button" title="Reset demo data" class="cursor-pointer rounded-full p-1.5 text-muted hover:bg-white/10" @click="app.resetDemo()"><RotateCcw :size="13" /></button>
+            <button type="button" title="Reset demo data" class="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-white/10" @click="app.resetDemo()"><RotateCcw :size="14" /></button>
           </div>
           <RouterLink to="/settings" title="Settings" class="flex size-10 items-center justify-center rounded-[4px] text-ink/75 hover:bg-ink/8"><Settings :size="17" /></RouterLink>
           <button type="button" :title="app.mode === 'demo' ? 'Leave demo' : 'Sign out'" class="flex size-10 cursor-pointer items-center justify-center rounded-[4px] text-ink/75 hover:bg-ink/8" @click="leave"><LogOut :size="17" /></button>

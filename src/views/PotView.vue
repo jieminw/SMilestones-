@@ -163,7 +163,7 @@ const badgeLabel = (k: string) => (k === "withdrawal" ? "Withdrawal" : k === "tr
   <Page v-else wide>
     <PageHeader :subtitle="subtitle">
       <template #back>
-        <RouterLink to="/wallet" class="mb-2 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"><ArrowLeft :size="16" /> Wallet</RouterLink>
+        <RouterLink to="/wallet" class="hit mb-2 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"><ArrowLeft :size="16" /> Wallet</RouterLink>
       </template>
       <template #title>
         <span class="flex items-center gap-3">{{ pot.name }} <StatusBadge :s="s" :pot="pot" :me-id="app.meId" /></span>
@@ -185,11 +185,11 @@ const badgeLabel = (k: string) => (k === "withdrawal" ? "Withdrawal" : k === "tr
         <!-- Hero -->
         <Card class="overflow-hidden">
           <Blocks v-if="pot.bto" :seed="pot.bto.project_id ?? pot.id" class="h-[110px] w-full" />
-          <div class="p-7">
-            <div class="flex items-end justify-between gap-6">
+          <div class="p-5 sm:p-7">
+            <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
               <div>
                 <div class="text-sm text-muted">Saved together</div>
-                <div class="tabular font-serif text-[48px] leading-none">{{ fmt(balance) }} <span class="font-sans text-xl text-muted">/ {{ fmt(target) }}</span></div>
+                <div class="tabular font-serif text-[36px] leading-none sm:text-[48px]">{{ fmt(balance) }} <span class="font-sans text-xl text-muted">/ {{ fmt(target) }}</span></div>
               </div>
               <div class="text-right">
                 <div class="tabular text-2xl font-semibold">{{ pct(balance, target) }}%</div>
@@ -201,7 +201,7 @@ const badgeLabel = (k: string) => (k === "withdrawal" ? "Withdrawal" : k === "tr
               <div v-for="(p, i) in s.profiles" :key="p.id" :class="cx('h-full transition-[width] duration-700', i === 0 ? 'bg-who-a' : 'bg-who-b')" :style="{ width: share(by[p.id] ?? 0) + '%' }" />
               <div v-if="others > 0" class="h-full bg-faint/60 transition-[width] duration-700" :style="{ width: share(others) + '%' }" />
             </div>
-            <div class="mt-5 flex gap-6">
+            <div class="mt-5 flex flex-wrap gap-x-6 gap-y-3">
               <div v-for="(p, i) in s.profiles" :key="p.id" class="flex items-center gap-2.5 text-sm">
                 <Avatar :name="p.display_name" :who="i === 0 ? 'a' : 'b'" :size="28" />
                 <span class="text-muted">{{ firstName(p) }}</span>
@@ -217,33 +217,33 @@ const badgeLabel = (k: string) => (k === "withdrawal" ? "Withdrawal" : k === "tr
           <BtoStepper :pot="pot" />
           <div class="mt-6 flex flex-col gap-3">
             <div v-for="(x, i) in sp" :key="x.stage.id" :class="cx('rounded-2xl border p-5', x.status === 'current' ? 'border-terra/50 bg-peach-2/60' : 'border-line bg-white/5')">
-              <div class="flex items-center gap-4">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <span :class="cx('flex size-9 shrink-0 items-center justify-center rounded-full font-serif', x.status === 'done' ? 'bg-navy text-white' : x.status === 'current' ? 'bg-terra text-white' : 'bg-surface-2 text-muted')">
                   <Check v-if="x.status === 'done'" :size="17" />
                   <template v-else>{{ String(i + 1).padStart(2, "0") }}</template>
                 </span>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2">
+                <div class="min-w-0 flex-1 basis-40">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="font-serif text-lg">{{ x.stage.name }}</span>
                     <Badge v-if="x.status === 'current'" tone="peach">In progress</Badge>
                     <Badge v-else-if="x.status === 'done'" tone="ok">Funded</Badge>
                   </div>
                   <div class="text-[13px] text-muted">{{ x.stage.description }}{{ x.stage.due_date ? ` · due ${fmtMonth(x.stage.due_date)}` : "" }}</div>
                 </div>
-                <div class="text-right">
+                <div class="ml-[52px] text-left sm:ml-0 sm:text-right">
                   <div class="tabular font-semibold">{{ x.stage.target === 0 ? "Covered by CPF" : `${fmt(x.saved)} / ${fmt(x.stage.target)}` }}</div>
                   <div v-if="x.stage.target > 0 && x.status !== 'done'" class="tabular text-xs text-muted">{{ fmt(x.remaining) }} remaining</div>
                 </div>
               </div>
               <Progress v-if="x.stage.target > 0" class="mt-4" :value="x.pct" :tone="x.status === 'current' ? 'terra' : 'navy'" :height="6" />
             </div>
-            <div v-if="pot.bto" class="flex items-center gap-4 rounded-2xl border border-dashed border-line p-5 text-muted">
+            <div v-if="pot.bto" class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-dashed border-line p-5 text-muted">
               <span class="flex size-9 items-center justify-center rounded-full bg-surface-2 font-serif">0{{ sp.length + 1 }}</span>
-              <div class="flex-1">
+              <div class="min-w-0 flex-1 basis-40">
                 <div class="font-serif text-lg text-ink">Monthly repayments</div>
                 <div class="text-[13px]">HDB loan, usually paid from CPF OA after you collect your keys</div>
               </div>
-              <div class="tabular font-semibold text-ink">~{{ fmt(pot.bto.loan_monthly) }}/mo</div>
+              <div class="tabular ml-[52px] font-semibold text-ink sm:ml-0">~{{ fmt(pot.bto.loan_monthly) }}/mo</div>
             </div>
           </div>
         </Card>
@@ -281,18 +281,18 @@ const badgeLabel = (k: string) => (k === "withdrawal" ? "Withdrawal" : k === "tr
           <table v-else class="w-full text-sm">
             <thead>
               <tr class="border-b border-line text-left text-xs text-muted">
-                <th class="pb-2 font-medium">Date</th>
-                <th class="pb-2 font-medium">Who</th>
-                <th class="pb-2 font-medium">Note</th>
+                <th class="pr-4 pb-2 font-medium">Date</th>
+                <th class="pr-4 pb-2 font-medium">Who</th>
+                <th class="hidden pr-4 pb-2 font-medium sm:table-cell">Note</th>
                 <th class="pb-2 text-right font-medium">Amount</th>
                 <th class="w-8" />
               </tr>
             </thead>
             <tbody>
               <tr v-for="r in historyRows" :key="r.t.id" class="cursor-pointer border-b border-line/60 hover:bg-surface-2/60" @click="editTx = r.t">
-                <td class="py-3 whitespace-nowrap text-muted">{{ fmtDay(r.t.occurred_on) }}<ShieldCheck v-if="r.t.verified_at" :size="13" class="ml-1.5 inline text-ok" title="Verified against a bank statement" /></td>
-                <td class="py-3"><span class="flex items-center gap-2"><Avatar :name="r.p?.display_name ?? '?'" :who="r.idx === 0 ? 'a' : 'b'" :size="24" />{{ firstName(r.p) }}</span></td>
-                <td class="max-w-[260px] truncate py-3 text-muted">
+                <td class="py-3 pr-4 whitespace-nowrap text-muted">{{ fmtDay(r.t.occurred_on) }}<ShieldCheck v-if="r.t.verified_at" :size="13" class="ml-1.5 inline text-ok" title="Verified against a bank statement" /></td>
+                <td class="py-3 pr-4"><span class="flex items-center gap-2" :title="firstName(r.p)"><Avatar :name="r.p?.display_name ?? '?'" :who="r.idx === 0 ? 'a' : 'b'" :size="24" /><span class="hidden sm:inline">{{ firstName(r.p) }}</span></span></td>
+                <td class="hidden max-w-[260px] truncate py-3 pr-4 text-muted sm:table-cell">
                   <Badge v-if="r.t.kind !== 'contribution'" tone="sand" class="mr-2">{{ badgeLabel(r.t.kind) }}</Badge>
                   {{ r.t.note }}<span v-if="r.t.edited_at" class="ml-1 text-xs text-faint">(edited)</span>
                 </td>

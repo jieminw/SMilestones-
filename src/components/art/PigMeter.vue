@@ -45,7 +45,7 @@ const light = (c: string) => `color-mix(in srgb, ${c}, #fff 28%)`;
 </script>
 
 <template>
-  <svg viewBox="0 0 300 230" :width="size" :height="(size * 230) / 300" role="img" :aria-label="label" class="overflow-visible">
+  <svg viewBox="0 0 300 230" :width="size" :height="(size * 230) / 300" role="img" :aria-label="label" class="h-auto max-w-full overflow-visible">
     <defs>
       <clipPath id="pm-body"><ellipse :cx="CX" :cy="CY" :rx="RXB" :ry="RYB" /></clipPath>
       <linearGradient id="pm-glass" x1="0" y1="0" x2="0" y2="1">

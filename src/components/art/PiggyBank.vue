@@ -4,7 +4,7 @@ withDefaults(defineProps<{ amount: string; size?: number }>(), { size: 280 });
 </script>
 
 <template>
-  <svg :viewBox="'0 0 300 230'" :width="size" :height="(size * 230) / 300" role="img" :aria-label="`Piggy bank holding ${amount}`" class="pig overflow-visible">
+  <svg :viewBox="'0 0 300 230'" :width="size" :height="(size * 230) / 300" role="img" :aria-label="`Piggy bank holding ${amount}`" class="pig h-auto max-w-full overflow-visible">
     <defs>
       <linearGradient id="pigBody" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#ffd6c7" />

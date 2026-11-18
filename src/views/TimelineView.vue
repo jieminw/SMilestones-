@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { TriangleAlert, CheckCircle2 } from "lucide-vue-next";
 import { useCouple } from "@/stores/app";
 import { cashflowTimeline, findCrunches } from "@/domain/timeline";
@@ -22,6 +22,14 @@ const COLORS = ["#d9dede", "#b07d55", "#e8906a", "#7f93a6", "#9d8e7d", "#5a7a55"
 const colorOf = (potId: string) => COLORS[Math.max(pots.value.findIndex((p) => p.id === potId), 0) % COLORS.length];
 const fmtTick = (iso: string) => fmtMonth(iso).split(" ");
 const BAR_H = 180;
+
+// On a phone the chart scrolls sideways. Open it at the first month with a payment due, not at empty months.
+const scroller = ref<HTMLElement | null>(null);
+onMounted(async () => {
+  await nextTick();
+  const first = months.value.findIndex((m) => m.dueTotal > 0);
+  if (scroller.value && first > 0) scroller.value.scrollLeft = Math.max(0, first - 1) * 56;
+});
 </script>
 
 <template>
@@ -38,7 +46,7 @@ const BAR_H = 180;
           </span>
         </template>
       </SectionTitle>
-      <div class="overflow-x-auto pb-2">
+      <div ref="scroller" class="overflow-x-auto pb-2">
         <div class="flex min-w-max items-end gap-1">
           <div v-for="m in months" :key="m.month" :class="cx('flex w-[52px] flex-col items-center rounded-lg px-0.5 pt-2 pb-1', m.crunch ? 'bg-bad-soft ring-1 ring-bad/40' : '')" :title="`${fmtMonth(m.month)}: ${fmt(m.dueTotal)} due, ${fmt(m.savings)} saved`">
             <div class="tabular h-4 text-[10px] text-muted">{{ m.dueTotal ? fmt(m.dueTotal).replace(/\.00$/, "") : "" }}</div>
@@ -55,7 +63,7 @@ const BAR_H = 180;
           </div>
         </div>
       </div>
-      <p class="mt-3 text-[13px] text-muted">Bars show what falls due each month. A month turns red when everything due so far is more than everything you will have saved by then.</p>
+      <p class="mt-3 text-[13px] text-muted">Bars show what falls due each month. <span class="md:hidden">Swipe the chart sideways to see more months.</span> A month turns red when everything due so far is more than everything you will have saved by then.</p>
     </Card>
 
     <SectionTitle>Crunch months</SectionTitle>

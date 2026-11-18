@@ -24,7 +24,7 @@ const light = (c: string) => `color-mix(in srgb, ${c}, #fff 22%)`;
 </script>
 
 <template>
-  <svg :viewBox="`0 0 ${RX * 2 + 6} ${height}`" :width="width" :height="(width * height) / (RX * 2 + 6)" aria-hidden="true" class="overflow-visible">
+  <svg :viewBox="`0 0 ${RX * 2 + 6} ${height}`" :width="width" :height="(width * height) / (RX * 2 + 6)" aria-hidden="true" class="h-auto max-w-full overflow-visible">
     <ellipse :cx="RX + 3" :cy="height - RY + 1" :rx="RX + 4" :ry="RY" fill="#000" opacity="0.35" />
     <g v-if="coins.length === 0">
       <ellipse :cx="RX + 3" :cy="height - RY - THICK" :rx="RX" :ry="RY" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="4 4" />

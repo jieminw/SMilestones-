@@ -48,19 +48,19 @@ function openDemo(path = "/home") {
 
 <template>
   <div class="min-h-screen overflow-x-hidden text-ink">
-    <header class="mx-auto flex max-w-[1280px] items-center justify-between px-5 py-5 md:px-8 md:py-7">
+    <header class="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-5 py-5 md:px-8 md:py-7">
       <div class="flex items-center gap-2.5">
         <Logo :size="32" />
-        <span class="font-serif text-[23px]"><span class="text-who-a">S</span>Milestones</span>
+        <span class="font-serif text-[20px] sm:text-[23px]"><span class="text-who-a">S</span>Milestones</span>
       </div>
       <nav class="hidden items-center gap-9 text-[14.5px] text-ink/70 md:flex">
         <a href="#product" class="transition-colors hover:text-ink">Product</a>
         <a href="#features" class="transition-colors hover:text-ink">Features</a>
         <a href="#start" class="transition-colors hover:text-ink">Start</a>
       </nav>
-      <div class="flex items-center gap-4">
-        <RouterLink v-if="cloudEnabled" to="/login" class="text-[14.5px] text-ink/70 hover:text-ink">Log in</RouterLink>
-        <button type="button" class="inline-flex h-11 cursor-pointer items-center rounded-[4px] bg-ink px-6 text-[14.5px] font-medium text-white transition-colors hover:bg-navy-2" @click="openDemo()">Try the demo</button>
+      <div class="flex shrink-0 items-center gap-3 sm:gap-4">
+        <RouterLink v-if="cloudEnabled" to="/login" class="inline-flex h-11 items-center text-[14.5px] whitespace-nowrap text-ink/70 hover:text-ink">Log in</RouterLink>
+        <button type="button" class="inline-flex h-11 cursor-pointer items-center rounded-[4px] bg-ink px-4 text-[14.5px] whitespace-nowrap sm:px-6 font-medium text-white transition-colors hover:bg-navy-2" @click="openDemo()">Try the demo</button>
       </div>
     </header>
 

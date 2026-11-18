@@ -265,7 +265,7 @@ const split = computed(() => {
       <Card v-reveal class="col-span-7 p-8">
         <div class="mb-5 flex items-end justify-between">
           <h2 class="font-serif text-[26px] leading-none">Recent activity</h2>
-          <RouterLink to="/wallet" class="text-sm font-medium text-terra hover:underline">Open wallet</RouterLink>
+          <RouterLink to="/wallet" class="hit text-sm font-medium text-terra hover:underline">Open wallet</RouterLink>
         </div>
         <p v-if="activity.length === 0" class="text-sm text-muted">Nothing yet. What you both do shows up here.</p>
         <ul v-else class="divide-y divide-line">

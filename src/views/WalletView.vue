@@ -122,7 +122,7 @@ const potName = (id: string) => s.value.pots.find((p) => p.id === id)?.name ?? "
         <div class="flex flex-col items-center text-center">
           <PiggyBank :amount="fmt(total)" :size="400" />
           <p class="mt-2 text-[14.5px] text-muted">
-            across {{ live.length }} active goal{{ live.length === 1 ? "" : "s" }}<template v-if="pending.length"> · <RouterLink to="/inbox" class="text-who-a underline underline-offset-4">{{ pending.length }} request{{ pending.length > 1 ? "s" : "" }} waiting</RouterLink></template>
+            across {{ live.length }} active goal{{ live.length === 1 ? "" : "s" }}<template v-if="pending.length"> · <RouterLink to="/inbox" class="hit text-who-a underline underline-offset-4">{{ pending.length }} request{{ pending.length > 1 ? "s" : "" }} waiting</RouterLink></template>
           </p>
         </div>
 
@@ -202,7 +202,7 @@ const potName = (id: string) => s.value.pots.find((p) => p.id === id)?.name ?? "
             <Avatar :name="profileOf(s, t.user_id)?.display_name ?? '?'" :who="idx(t.user_id)" :size="32" />
             <div class="min-w-0">
               <p class="truncate text-[14.5px]">
-                <RouterLink :to="`/pots/${t.pot_id}`" class="font-medium hover:underline">{{ potName(t.pot_id) }}</RouterLink>
+                <RouterLink :to="`/pots/${t.pot_id}`" class="hit font-medium hover:underline">{{ potName(t.pot_id) }}</RouterLink>
                 <span v-if="t.verified_at" class="ml-2 rounded-[3px] bg-ok-soft px-1.5 py-px text-[11px] font-medium text-ok" title="Matched to a bank statement">Verified</span>
               </p>
               <p class="truncate text-[13px] text-muted">{{ firstName(profileOf(s, t.user_id)) }}<template v-if="t.kind !== 'contribution'"> · {{ KIND_LABEL[t.kind] }}</template><template v-if="t.note"> · {{ t.note }}</template></p>

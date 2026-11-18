@@ -147,6 +147,44 @@ body::before {
   body {
     overflow-x: hidden;
   }
+  /* iPhones zoom the page in when a field under 16px gets focus, and do not zoom back out. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* "min-h-screen" is the tall viewport on a phone, which hides content under the moving address bar. Use the visible one. */
+@supports (min-height: 100dvh) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}
+
+/* Grows the tappable area of a small link or dot without changing how it looks. */
+.hit {
+  position: relative;
+}
+.hit::before {
+  content: "";
+  position: absolute;
+  inset: -0.65rem -0.3rem;
+}
+
+/* Tapping quickly should not wait for, or trigger, a double-tap zoom. */
+a,
+button,
+[role="button"],
+[role="tab"],
+label,
+select,
+summary {
+  touch-action: manipulation;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html {
