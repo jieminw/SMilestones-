@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { ArrowRight, BadgeCheck, CircleAlert, CircleCheck, CircleHelp, CircleX, Info, Pencil } from "lucide-vue-next";
 import { BTO_PROJECTS, FLAT_TYPE_LABEL, type FlatTypeId } from "@/domain/bto-data";
 import { RULES_AS_OF } from "@/domain/bto";
-import { assessEligibility, type EligibilityItem, type ItemGroup, type ItemStatus } from "@/domain/eligibility";
+import { assessEligibility, saveEligibility, type EligibilityItem, type ItemGroup, type ItemStatus } from "@/domain/eligibility";
 import { fmt, fmtShort, parseMoney } from "@/domain/money";
 import { resolveDraft } from "@/lib/bto-draft";
 import { useBtoDraft } from "@/composables/useBtoDraft";
@@ -93,6 +93,11 @@ function check() {
 const a = computed(() =>
   assessEligibility({ household: h.value, particulars: p.value, project: r.value.project, flatType: r.value.flat.type, price: r.value.price, loanYears: draft.value.loanYears }),
 );
+
+function toFinances() {
+  draft.value.savedEligibility = saveEligibility(a.value, r.value.project.id, r.value.flat.type);
+  emit("next");
+}
 
 const GROUPS: { id: ItemGroup; title: string; blurb: string }[] = [
   { id: "route", title: "How you apply", blurb: "The scheme you apply under, from your marriage status." },
@@ -210,7 +215,7 @@ const qualifies = computed(() => a.value.items.filter((i) => i.status === "yes" 
     </Notice>
     <div class="flex flex-wrap justify-end gap-3">
       <Button variant="secondary" @click="draft.eligibilityDone = false"><Pencil :size="16" /> Edit details</Button>
-      <Button @click="emit('next')">See what you'll pay <ArrowRight :size="18" /></Button>
+      <Button @click="toFinances">Save and see what you'll pay <ArrowRight :size="18" /></Button>
     </div>
   </div>
 </template>

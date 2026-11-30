@@ -352,7 +352,7 @@ function plan(p: BtoProject, f: BtoProject["flats"][number]) {
               </td>
               <td class="tabular py-3">{{ f.units }}</td>
               <td class="tabular py-3 text-right">{{ fmtShort(f.minPrice * 100) }} – {{ fmtShort(f.maxPrice * 100) }}</td>
-              <td class="py-3 pl-3 text-right"><Button size="sm" variant="secondary" @click="plan(open, f)">Plan</Button></td>
+              <td class="py-3 pl-3 text-right"><Button size="sm" variant="secondary" @click="plan(open, f)">Check eligibility</Button></td>
             </tr>
           </tbody>
         </table>

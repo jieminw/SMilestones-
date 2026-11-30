@@ -5,7 +5,7 @@
  * all of it into a list of schemes and grants with a plain-words reason for each.
  * Estimates from public rules, not a substitute for the HDB Flat Eligibility (HFE) letter.
  */
-import { HDB_LOAN_LTV, HDB_LOAN_RATE, MSR, SCHEME_RATE, checkEligibility, maxLoanByMsr, monthlyRepayment, type Household } from "./bto";
+import { HDB_LOAN_LTV, type DownpaymentScheme, HDB_LOAN_RATE, MSR, SCHEME_RATE, checkEligibility, maxLoanByMsr, monthlyRepayment, type Household } from "./bto";
 import { FLAT_TYPE_LABEL, type BtoProject, type FlatTypeId } from "./bto-data";
 import type { Cents } from "./money";
 
@@ -54,6 +54,10 @@ export interface Affordability {
 
 export interface Assessment {
   canApply: boolean;
+  /** The headline numbers other tabs reuse. */
+  scheme: DownpaymentScheme;
+  ehg: Cents;
+  hdbLoan: boolean;
   blockers: string[];
   items: EligibilityItem[];
   affordability: Affordability;
@@ -188,5 +192,25 @@ export function assessEligibility(i: AssessInput): Assessment {
       : `About ${money(monthly / 100)}/month, above the ${MSR * 100}% cap of ${money(cap / 100)}. HDB may not let you borrow this much, so look at a cheaper flat or a longer loan.`,
   });
 
-  return { canApply, blockers, items, affordability };
+  return { canApply, scheme: core.scheme, ehg: core.ehg, hdbLoan: loanOk, blockers, items, affordability };
+}
+
+/** What gets saved when the couple carries their result on to Finances. */
+export interface SavedEligibility {
+  projectId: string;
+  flatType: FlatTypeId;
+  savedAt: string;
+  canApply: boolean;
+  scheme: DownpaymentScheme;
+  ehg: Cents;
+  hdbLoan: boolean;
+  /** Titles of the schemes and grants they qualify for (or likely qualify for, to confirm). */
+  qualified: { title: string; likely: boolean }[];
+}
+
+export function saveEligibility(a: Assessment, projectId: string, flatType: FlatTypeId, now = new Date()): SavedEligibility {
+  return {
+    projectId, flatType, savedAt: now.toISOString(), canApply: a.canApply, scheme: a.scheme, ehg: a.ehg, hdbLoan: a.hdbLoan,
+    qualified: a.canApply ? a.items.filter((x) => (x.status === "yes" || x.status === "check") && x.id !== "afford").map((x) => ({ title: x.title, likely: x.status === "check" })) : [],
+  };
 }

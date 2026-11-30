@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessEligibility, defaultParticulars, type AssessInput } from "../src/domain/eligibility";
+import { assessEligibility, defaultParticulars, saveEligibility, type AssessInput } from "../src/domain/eligibility";
 import { getProject } from "../src/domain/bto-data";
 import { dollars } from "../src/domain/money";
 
@@ -64,5 +64,20 @@ describe("assessEligibility", () => {
     const a = assessEligibility(base({ household: { ageA: 27, ageB: 28, firstTimers: "both", monthlyIncome: 4_000 }, price: 740_000 }));
     expect(a.affordability.ok).toBe(false);
     expect(item(a, "afford")?.status).toBe("check");
+  });
+});
+
+describe("saveEligibility", () => {
+  it("keeps what the couple qualified for and the numbers Finances needs", () => {
+    const a = assessEligibility(base());
+    const s = saveEligibility(a, "tampines-bliss", "4R", new Date("2026-12-01T00:00:00Z"));
+    expect(s).toMatchObject({ projectId: "tampines-bliss", flatType: "4R", canApply: true, scheme: "sds-young", ehg: dollars(25_000), hdbLoan: true });
+    expect(s.qualified.map((q) => q.title)).toEqual(expect.arrayContaining(["Fiancé/Fiancée Scheme", "Enhanced CPF Housing Grant", "HDB housing loan"]));
+    expect(s.qualified.some((q) => q.title.startsWith("Repayments"))).toBe(false);
+  });
+
+  it("saves nothing as qualified when something blocks the application", () => {
+    const a = assessEligibility(base({ particulars: { ...defaultParticulars(), ownsPrivate: true } }));
+    expect(saveEligibility(a, "tampines-bliss", "4R").qualified).toEqual([]);
   });
 });

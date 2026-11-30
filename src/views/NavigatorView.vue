@@ -34,8 +34,9 @@ const tabs = [
 ];
 
 function plan(projectId: string, flatType: FlatTypeId, price: number, bookingDate?: string) {
-  draft.value = { ...draft.value, projectId, flatType, price, keysDate: null, ...(bookingDate ? { bookingDate } : {}) };
-  setTab("finances");
+  // Picking a flat starts at the eligibility check; its result is saved and carried on to Finances from there.
+  draft.value = { ...draft.value, projectId, flatType, price, keysDate: null, eligibilityDone: false, ...(bookingDate ? { bookingDate } : {}) };
+  setTab("eligibility");
 }
 </script>
 
@@ -43,7 +44,7 @@ function plan(projectId: string, flatType: FlatTypeId, price: number, bookingDat
   <Page wide>
     <PageHeader title="BTO Navigator" :subtitle="`Real prices from HDB's Feb & Jun 2026 exercises · rules as of ${RULES_AS_OF}`" />
     <Notice v-if="retargetPot" tone="peach" class="mb-6">
-      <strong>Retargeting {{ retargetPot.name }}.</strong> Pick a project, then set your flat selection date on the Finances tab. Everything you have saved stays in the pot.
+      <strong>Retargeting {{ retargetPot.name }}.</strong> Pick a project, check your eligibility, then set your flat selection date on the Finances tab. Everything you have saved stays in the pot.
       Prices for the {{ UPCOMING_EXERCISE.label }} exercise are not published yet, so choose a current project as a stand-in and update it after launch.
     </Notice>
     <div class="mb-8 grid grid-cols-3 gap-4">
@@ -64,6 +65,6 @@ function plan(projectId: string, flatType: FlatTypeId, price: number, bookingDat
     </div>
     <ExploreTab v-if="tab === 'explore'" @plan="plan" />
     <EligibilityTab v-else-if="tab === 'eligibility'" @next="setTab('finances')" />
-    <FinancesTab v-else />
+    <FinancesTab v-else @eligibility="setTab('eligibility')" />
   </Page>
 </template>

@@ -22,6 +22,7 @@ import Notice from "@/components/ui/Notice.vue";
 import SectionTitle from "@/components/ui/SectionTitle.vue";
 import PlanBreakdown from "@/components/pot/PlanBreakdown.vue";
 
+const emit = defineEmits<{ eligibility: [] }>();
 const app = useApp();
 const route = useRoute();
 const router = useRouter();
@@ -31,6 +32,9 @@ const oaA = ref(String(draft.value.oaA));
 const oaB = ref(String(draft.value.oaB));
 const today = todayISO();
 const monthly = computed(() => monthlyNeeded(r.value.plan.stages.map((s) => ({ amount: s.cash, due: s.due })), r.value.keysDate, 0, today));
+const saved = computed(() => draft.value.savedEligibility);
+// the saved result only counts while it is for the flat now on screen
+const savedIsCurrent = computed(() => !!saved.value && saved.value.projectId === r.value.project.id && saved.value.flatType === r.value.flat.type);
 const msrCap = computed(() => draft.value.household.monthlyIncome * MSR * 100);
 
 // ---- "Didn't get the flat": retarget an existing BTO pot to the plan on this page, keeping every contribution.
@@ -87,6 +91,25 @@ function setOa(who: "A" | "B", v: string) {
 </script>
 
 <template>
+  <div class="flex flex-col gap-6">
+    <Card v-if="savedIsCurrent && saved" class="p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="font-semibold">{{ saved.canApply ? "Your eligibility, saved" : "Your eligibility check found a blocker" }}</div>
+          <p class="mt-0.5 text-sm text-muted">
+            {{ saved.canApply ? `This plan uses ${saved.ehg ? `a ${fmt(saved.ehg)} grant, ` : "no grant, "}${SCHEME_LABEL[saved.scheme].split(" · ")[1]}${saved.hdbLoan ? ", and an HDB loan" : ", and a bank loan"}.` : "Fix it on the Eligibility tab, because the numbers below assume you can apply." }}
+          </p>
+          <div v-if="saved.qualified.length" class="mt-3 flex flex-wrap gap-2">
+            <Badge v-for="q in saved.qualified" :key="q.title" :tone="q.likely ? 'warn' : 'ok'">{{ q.title }}{{ q.likely ? " (confirm)" : "" }}</Badge>
+          </div>
+        </div>
+        <Button size="sm" variant="secondary" @click="emit('eligibility')">Edit</Button>
+      </div>
+    </Card>
+    <Notice v-else tone="peach">
+      You haven't checked eligibility for this flat yet, so grants are estimated from the household details on this page.
+      <button type="button" class="cursor-pointer font-semibold text-terra hover:underline" @click="emit('eligibility')">Check eligibility</button>
+    </Notice>
   <div class="grid grid-cols-[400px_minmax(0,1fr)] gap-7">
     <Card class="h-fit p-7">
       <SectionTitle>Your flat</SectionTitle>
@@ -191,5 +214,6 @@ function setOa(who: "A" | "B", v: string) {
         <Badge v-else tone="warn">Pair with your partner to create a pot</Badge>
       </div>
     </div>
+  </div>
   </div>
 </template>

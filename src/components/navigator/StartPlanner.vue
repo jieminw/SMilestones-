@@ -150,7 +150,7 @@ function start() {
         </div>
 
         <button type="button" class="mt-7 flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-who-a text-[16px] font-semibold text-[#2b2b2b] transition hover:brightness-110" @click="start">
-          Plan this in my finances <ArrowRight :size="18" />
+          Check if we're eligible <ArrowRight :size="18" />
         </button>
       </template>
     </div>
