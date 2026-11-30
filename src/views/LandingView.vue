@@ -82,7 +82,7 @@ function openDemo(path = "/home") {
     <!-- product -->
     <section id="product" class="relative mx-auto mt-12 max-w-[1280px] px-5 pb-16 md:mt-20 md:px-8 md:pb-52">
       <div v-reveal class="relative h-[320px] overflow-hidden rounded-[6px] md:h-[520px] md:rounded-[6px]">
-        <img src="/images/bto/waterfront-bto.jpg" alt="BTO flats beside a waterway in Singapore" class="size-full object-cover object-[50%_40%] saturate-[0.95] brightness-[0.92]" />
+        <img src="/images/bto/berlayar-rise.jpg" alt="High-rise BTO flats beside a Singapore expressway" class="size-full object-cover object-[50%_50%] saturate-[0.95] brightness-[0.9]" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/10" />
       </div>
 
