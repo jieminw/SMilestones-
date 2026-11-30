@@ -8,7 +8,7 @@ const router = createRouter({
   scrollBehavior: (to) => (to.hash ? { el: to.hash, behavior: "smooth" } : { top: 0 }),
   routes: [
     { path: "/", component: () => import("@/views/LandingView.vue") },
-    { path: "/login", component: () => import("@/views/LoginView.vue") },
+    { path: "/login", beforeEnter: () => (cloudEnabled ? true : "/"), component: () => import("@/views/LoginView.vue") },
     {
       // Email-confirmation links land here; supabase-js turns the URL into a session.
       path: "/auth/callback",

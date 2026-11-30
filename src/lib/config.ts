@@ -2,10 +2,13 @@ export const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL ?? "";
 export const SUPABASE_KEY: string = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 
 /**
- * Accounts (sign up, sign in, cloud data) are on only when Supabase is configured AND VITE_ENABLE_ACCOUNTS is "true".
- * The second condition is a switch: with it off, the site is the demo only, and the Log in and Create account buttons
- * are hidden, even if the Supabase keys are still set. The demo never needs Supabase and always works.
+ * Master switch for accounts (sign up, sign in, cloud data). It is off: the public site is the demo only, with no
+ * Log in or Create account buttons, and /login sends visitors to the landing page. The demo runs in the browser and
+ * never needs Supabase. The account code (sign-up flow, api/, supabase/) is kept and tested; to bring accounts back,
+ * set this to true and add the Supabase keys from .env.example.
  */
-export const cloudEnabled = Boolean(SUPABASE_URL && SUPABASE_KEY) && import.meta.env.VITE_ENABLE_ACCOUNTS === "true";
+export const ACCOUNTS_LAUNCHED = false;
+
+export const cloudEnabled = ACCOUNTS_LAUNCHED && Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 export const MODE_KEY = "sm-mode";
