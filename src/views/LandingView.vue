@@ -82,8 +82,9 @@ function openDemo(path = "/home") {
     <!-- product -->
     <section id="product" class="relative mx-auto mt-12 max-w-[1280px] px-5 pb-16 md:mt-20 md:px-8 md:pb-52">
       <div v-reveal class="relative h-[320px] overflow-hidden rounded-[6px] md:h-[520px] md:rounded-[6px]">
-        <img :src="IMG.hero" alt="A modern home at dusk" class="size-full object-cover sepia-[0.3] saturate-[0.85]" />
+        <img src="/images/bto/lakeview-cascadia.jpg" alt="Artist's impression of Lakeview Cascadia, a BTO project in Singapore" class="size-full object-cover object-[50%_40%] saturate-[0.92]" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/10" />
+        <span class="absolute top-3 right-3 rounded-[3px] bg-black/50 px-2 py-1 text-[11px] text-white/85 backdrop-blur-sm">Artist's impression · HDB</span>
       </div>
 
       <!-- the app, drawn from the same pieces as the real one -->
