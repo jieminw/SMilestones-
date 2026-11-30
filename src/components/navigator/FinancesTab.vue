@@ -6,7 +6,7 @@ import { useApp } from "@/stores/app";
 import { BTO_PROJECTS, FLAT_TYPE_LABEL, FLAT_TYPE_SHORT } from "@/domain/bto-data";
 import { MSR, SCHEME_LABEL, type DownpaymentScheme } from "@/domain/bto";
 import { fmt, fmtShort, parseMoney } from "@/domain/money";
-import { addMonths, fmtMonth, todayISO } from "@/domain/dates";
+import { addMonths, fmtMonth, localTodayISO } from "@/domain/dates";
 import { monthlyNeeded, potBalance, requiredMonthly } from "@/domain/selectors";
 import type { BtoMeta } from "@/domain/types";
 import { cpfBalance, resolveDraft } from "@/lib/bto-draft";
@@ -30,7 +30,7 @@ const draft = useBtoDraft();
 const r = computed(() => resolveDraft(draft.value));
 const oaA = ref(String(draft.value.oaA));
 const oaB = ref(String(draft.value.oaB));
-const today = todayISO();
+const today = localTodayISO();
 const monthly = computed(() => monthlyNeeded(r.value.plan.stages.map((s) => ({ amount: s.cash, due: s.due })), r.value.keysDate, 0, today));
 const saved = computed(() => draft.value.savedEligibility);
 // the saved result only counts while it is for the flat now on screen

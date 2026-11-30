@@ -1,6 +1,11 @@
 /** Dates are stored as ISO strings. Calendar dates use "YYYY-MM-DD". */
 
+/** Today in UTC, which is the clock the rules engine checks ledger entries against. */
 export const todayISO = (now: Date = new Date()) => now.toISOString().slice(0, 10);
+
+/** Today on this device's calendar. Planning screens use this, so "a year from now" is the same month the person sees on their phone
+ *  (in Singapore, UTC is still yesterday for the first 8 hours of each day, which made plans a month early on the 1st). */
+export const localTodayISO = (now: Date = new Date()) => toISODate(now);
 
 export function parseDate(d: string): Date {
   // Treat YYYY-MM-DD as a local calendar date (avoid UTC off-by-one).

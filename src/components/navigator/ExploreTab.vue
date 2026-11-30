@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { ArrowRight, Compass, ExternalLink, Search, X } from "lucide-vue-next";
 import { BTO_PROJECTS, btoPhoto, FLAT_TYPE_LABEL, UPCOMING_EXERCISE, type BtoProject, type FlatTypeId } from "@/domain/bto-data";
 import { APPLY_TO_SELECTION_MONTHS as LEAD, ASSUMED_PRICE_GROWTH as GROWTH, assess, earliest, type Reach, type Target } from "@/domain/btoReadiness";
-import { todayISO } from "@/domain/dates";
+import { localTodayISO } from "@/domain/dates";
 import { fmt, fmtShort } from "@/domain/money";
 import { useBtoDraft } from "@/composables/useBtoDraft";
 import { useExplore } from "@/composables/useExplore";
@@ -87,7 +87,7 @@ const reach = computed(() => {
     if (a.status === "ready") out.set(p.id, { status: "ready", title: "You can afford this", detail: `Upfront costs come to ${whole(a.plan.totalUpfront)}: ${whole(a.keysNeed)} in cash and ${whole(a.plan.totalUpfront - a.plan.totalCash)} from your CPF OA and grants.`, split });
     else if (a.status === "tight") out.set(p.id, { status: "tight", title: "You can book it", detail: `The keys payment would be ${whole(a.keysShort)} short. Save ${whole(a.extraMonthly)} more a month to cover it.`, split });
     else {
-      const later = earliest(draft.value, t, savings, 0, 120, todayISO(), LEAD).canBook;
+      const later = earliest(draft.value, t, savings, 0, 120, localTodayISO(), LEAD).canBook;
       const gap = a.bookShort > 0 ? `You'd be ${whole(a.bookShort)} short of the option fee when you choose your flat.` : `You'd be ${whole(a.signShort)} short of the signing payment.`;
       out.set(p.id, { status: "short", title: "Not quite yet", detail: later ? `${gap} About ${Math.max(later.months - LEAD, 1)} more months of saving would cover it.` : gap, split });
     }

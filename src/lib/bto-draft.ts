@@ -2,7 +2,7 @@ import type { CoupleState } from "@/domain/types";
 import type { FlatTypeId } from "@/domain/bto-data";
 import { getProject, BTO_PROJECTS } from "@/domain/bto-data";
 import { buildBtoPlan, checkEligibility, type DownpaymentScheme, type Household } from "@/domain/bto";
-import { addMonths, monthsBetween, todayISO } from "@/domain/dates";
+import { addMonths, localTodayISO, monthsBetween } from "@/domain/dates";
 import { projectCoupleOa } from "@/domain/cpf";
 import { dollars } from "@/domain/money";
 import { defaultParticulars, type Particulars, type SavedEligibility } from "@/domain/eligibility";
@@ -61,7 +61,7 @@ export function defaultDraft(s?: CoupleState | null): BtoDraft {
     oaA: a?.cpf_oa != null ? Math.round(a.cpf_oa / 100) : 5_000,
     oaB: b?.cpf_oa != null ? Math.round(b.cpf_oa / 100) : 5_000,
     includeFutureCpf: true,
-    bookingDate: addMonths(todayISO(), 2),
+    bookingDate: addMonths(localTodayISO(), 2),
     leaseMonths: 6,
     keysDate: null,
     loanYears: 25,
@@ -83,7 +83,7 @@ export function resolveDraft(d: BtoDraft) {
     { balance: dollars(d.oaA), monthlyWage: d.wageA, age: d.household.ageA },
     { balance: dollars(d.oaB), monthlyWage: d.wageB, age: d.household.ageB },
   ];
-  const today = todayISO();
+  const today = localTodayISO();
   const oaAt = d.includeFutureCpf ? (iso: string) => projectCoupleOa(people, Math.max(monthsBetween(today, iso), 0)) : undefined;
   const plan = buildBtoPlan({
     price: dollars(price), flatType: flat.type, scheme, ehg: eligibility.ehg, cpfOa: dollars(cpfBalance(d)), oaAt,

@@ -8,7 +8,7 @@
 import { buildBtoPlan, checkEligibility, type BtoPlan } from "./bto";
 import type { FlatTypeId } from "./bto-data";
 import { projectCoupleOa } from "./cpf";
-import { addMonths, monthsBetween, todayISO } from "./dates";
+import { addMonths, localTodayISO, monthsBetween } from "./dates";
 import { dollars, type Cents } from "./money";
 import type { BtoDraft } from "@/lib/bto-draft";
 
@@ -65,7 +65,7 @@ export interface Assessment {
   extraMonthly: Cents;
 }
 
-export function planAt(d: PlanInputs, t: Target, bookingDate: string, today = todayISO()): BtoPlan {
+export function planAt(d: PlanInputs, t: Target, bookingDate: string, today = localTodayISO()): BtoPlan {
   const eligibility = checkEligibility(d.household);
   const scheme = d.scheme === "auto" ? eligibility.scheme : d.scheme;
   const people = [
@@ -83,7 +83,7 @@ export function planAt(d: PlanInputs, t: Target, bookingDate: string, today = to
 export const grownPrice = (price: number, months: number, growth: number) => Math.round(price * Math.pow(1 + growth, months / 12));
 
 /** Judge booking `months` from now. */
-export function assess(d: PlanInputs, t: Target, s: Savings, months = 0, growth = 0, today = todayISO()): Assessment {
+export function assess(d: PlanInputs, t: Target, s: Savings, months = 0, growth = 0, today = localTodayISO()): Assessment {
   const price = grownPrice(t.price, months, growth);
   const bookingDate = addMonths(today, months);
   const plan = planAt(d, { ...t, price }, bookingDate, today);
@@ -119,7 +119,7 @@ export interface Earliest {
 }
 
 /** Scan forward month by month for when the couple could book, starting `from` months out. */
-export function earliest(d: PlanInputs, t: Target, s: Savings, growth = 0, horizon = 240, today = todayISO(), from = 0): Earliest {
+export function earliest(d: PlanInputs, t: Target, s: Savings, growth = 0, horizon = 240, today = localTodayISO(), from = 0): Earliest {
   let canBook: Assessment | null = null;
   for (let m = from; m <= horizon; m++) {
     const a = assess(d, t, s, m, growth, today);
@@ -130,6 +130,6 @@ export function earliest(d: PlanInputs, t: Target, s: Savings, growth = 0, horiz
 }
 
 /** The monthly saving that makes a booking `months` from now fully covered, given the cash already saved. */
-export function monthlyNeeded(d: PlanInputs, t: Target, cash: number, months: number, growth = 0, today = todayISO()): Cents {
+export function monthlyNeeded(d: PlanInputs, t: Target, cash: number, months: number, growth = 0, today = localTodayISO()): Cents {
   return assess(d, t, { cash, monthly: 0 }, months, growth, today).extraMonthly;
 }

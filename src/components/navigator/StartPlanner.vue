@@ -2,8 +2,8 @@
 import { computed, ref } from "vue";
 import { ArrowRight } from "lucide-vue-next";
 import type { BtoProject, FlatTypeId } from "@/domain/bto-data";
-import { ASSUMED_PRICE_GROWTH as GROWTH, assess, earliest, grownPrice, monthlyNeeded, type Target } from "@/domain/btoReadiness";
-import { addMonths, fmtMonth, todayISO } from "@/domain/dates";
+import { ASSUMED_PRICE_GROWTH as GROWTH, assess, earliest, grownPrice, type Target } from "@/domain/btoReadiness";
+import { addMonths, fmtMonth, localTodayISO } from "@/domain/dates";
 import { fmt, fmtShort } from "@/domain/money";
 import { useBtoDraft } from "@/composables/useBtoDraft";
 import { useExplore } from "@/composables/useExplore";
@@ -49,8 +49,10 @@ const WHEN = [12, 24, 36, 60];
 const whatIf = computed(() =>
   target.value
     ? WHEN.map((m) => {
-        const need = monthlyNeeded(draft.value, target.value!, ex.cash, m, GROWTH);
-        return { m, need, onPace: need <= ex.monthly * 100, date: fmtMonth(addMonths(todayISO(), m)) };
+        // the cash still to save each month for a booking m months away, and how much of the upfront bill CPF and grants take care of
+        const a = assess(draft.value, target.value!, { cash: ex.cash, monthly: 0 }, m, GROWTH);
+        const need = a.extraMonthly;
+        return { m, need, upfront: a.plan.totalUpfront, cpf: a.plan.totalUpfront - a.plan.totalCash, onPace: need <= ex.monthly * 100, date: fmtMonth(addMonths(localTodayISO(), m)) };
       })
     : [],
 );
@@ -69,7 +71,7 @@ const setTown = (t: string | null) => (ex.town = ex.town === t ? null : t);
 
 function start() {
   if (!rep.value || !target.value) return;
-  const when = best.value?.bookingDate ?? bookOnly.value?.bookingDate ?? addMonths(todayISO(), 24);
+  const when = best.value?.bookingDate ?? bookOnly.value?.bookingDate ?? addMonths(localTodayISO(), 24);
   emit("plan", rep.value.p.id, rep.value.offer.type, typical.value, when);
 }
 </script>
@@ -143,10 +145,17 @@ function start() {
             <li v-for="w in whatIf" :key="w.m" class="flex items-center gap-4 px-4 py-3 text-[14px]">
               <span class="w-[110px] font-medium">Ready in {{ w.m / 12 === 1 ? "1 year" : `${w.m / 12} years` }}</span>
               <span class="text-muted">{{ w.date }}</span>
-              <span class="tabular ml-auto text-[16px] font-semibold">{{ w.need === 0 ? "Already enough" : `${whole(w.need)} a month` }}</span>
+              <span class="ml-auto text-right">
+                <span class="tabular block text-[16px] font-semibold">{{ w.need === 0 ? "Already enough" : w.need < 1000 ? "Under $10 a month" : `${whole(w.need)} a month` }}</span>
+                <span class="block text-[11.5px] text-muted">cash only · {{ whole(w.cpf) }} of {{ whole(w.upfront) }} upfront is CPF &amp; grants</span>
+              </span>
               <span :class="cx('w-[78px] rounded-[3px] px-2 py-0.5 text-center text-[11px] font-medium', w.onPace ? 'bg-ok-soft text-ok' : 'bg-surface-2 text-muted')">{{ w.onPace ? "On pace" : `+${fmtShort(Math.max(w.need - ex.monthly * 100, 0))}` }}</span>
             </li>
           </ul>
+          <p class="mt-2 text-[12.5px] leading-snug text-muted">
+            These are the cash you would still need to put in. CPF is assumed to pay most of the downpayment, from {{ fmt((draft.oaA + draft.oaB) * 100) }} in your CPF now and {{ fmt(draft.household.monthlyIncome * 100) }} a month of household wages.
+            Change those on the Finances tab, because the answer depends on them a lot.
+          </p>
         </div>
 
         <button type="button" class="mt-7 flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-who-a text-[16px] font-semibold text-[#2b2b2b] transition hover:brightness-110" @click="start">
