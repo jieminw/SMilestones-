@@ -44,8 +44,8 @@ describe("eligibility", () => {
     expect(checkEligibility({ ageA: 28, ageB: 29, firstTimers: "one", monthlyIncome: 6_000 }).ehg).toBe(dollars(25_000));
   });
 
-  it("income above $14k blocks the application", () => {
-    const r = checkEligibility({ ageA: 28, ageB: 29, firstTimers: "both", monthlyIncome: 15_000 });
+  it("income above $16k blocks the application", () => {
+    const r = checkEligibility({ ageA: 28, ageB: 29, firstTimers: "both", monthlyIncome: 17_000 });
     expect(r.canApply).toBe(false);
     expect(r.hdbLoan).toBe(false);
   });

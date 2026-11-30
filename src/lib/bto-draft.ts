@@ -5,6 +5,7 @@ import { buildBtoPlan, checkEligibility, type DownpaymentScheme, type Household 
 import { addMonths, monthsBetween, todayISO } from "@/domain/dates";
 import { projectCoupleOa } from "@/domain/cpf";
 import { dollars } from "@/domain/money";
+import { defaultParticulars, type Particulars } from "@/domain/eligibility";
 
 /** What the couple is exploring in the BTO Navigator. Persisted per browser. */
 export interface BtoDraft {
@@ -12,6 +13,10 @@ export interface BtoDraft {
   flatType: FlatTypeId;
   price: number; // dollars
   household: Household;
+  /** Citizenship, marriage status, children and parents, for the eligibility check. */
+  particulars: Particulars;
+  /** True once the couple pressed "Check eligibility", so the results show instead of the form. */
+  eligibilityDone: boolean;
   /** Each partner's gross monthly wage, dollars. Their sum is the household income used for grants. */
   wageA: number;
   wageB: number;
@@ -46,6 +51,8 @@ export function defaultDraft(s?: CoupleState | null): BtoDraft {
       firstTimers: firsts.every((x) => x !== false) ? "both" : firsts.some((x) => x) ? "one" : "none",
       monthlyIncome: wageA + wageB,
     },
+    particulars: defaultParticulars(),
+    eligibilityDone: false,
     wageA,
     wageB,
     oaA: a?.cpf_oa != null ? Math.round(a.cpf_oa / 100) : 5_000,

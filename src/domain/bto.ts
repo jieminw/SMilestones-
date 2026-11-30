@@ -22,7 +22,8 @@ import type { FlatTypeId } from "./bto-data";
 
 export const HDB_LOAN_LTV = 0.75;
 export const HDB_LOAN_RATE = 0.026;
-export const FAMILY_INCOME_CEILING = 14_000; // dollars / month
+/** Raised from $14,000 for HFE letters applied for from 24 Aug 2026 (National Day Rally 2026). */
+export const FAMILY_INCOME_CEILING = 16_000; // dollars / month
 export const RULES_AS_OF = "Oct 2026";
 
 // ---------- Fees ----------
@@ -158,7 +159,7 @@ export function checkEligibility(h: Household): EligibilityResult {
 
   const hdbLoan = h.monthlyIncome <= FAMILY_INCOME_CEILING;
   const hdbLoanReason = hdbLoan
-    ? "Income within the $14,000 ceiling: up to 75% HDB loan at 2.6%."
+    ? `Income within the $${FAMILY_INCOME_CEILING.toLocaleString("en-SG")} ceiling: up to 75% HDB loan at 2.6%.`
     : "Above the income ceiling for an HDB loan; you'd need a bank loan.";
 
   return { canApply: blockers.length === 0, blockers, ehg: ehg * 100, ehgReason, scheme, schemeReason, hdbLoan, hdbLoanReason };

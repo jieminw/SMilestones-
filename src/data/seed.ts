@@ -36,6 +36,9 @@ export function btoMetaFor(projectId: string, flat: "4R", price: number, househo
 
 export function createDemoState(now = new Date()): CoupleState {
   counter = 0;
+  // For a few hours around midnight at a month start, this device and UTC (which the rules engine uses) disagree on the month,
+  // and building the demo then used to crash. Stepping back a day puts both clocks in the same month.
+  if (now.getMonth() !== new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()).getMonth()) now = new Date(now.getTime() - 24 * 3600_000);
   const monthsAgo = (n: number, day = 5) => {
     const d = new Date(now.getFullYear(), now.getMonth() - n, day, 20, 0, 0);
     return d;
