@@ -35,7 +35,7 @@ export interface BtoDraft {
 }
 
 // v2: older drafts were pre-filled with demo numbers, so they are left behind.
-export const DRAFT_KEY = "smilestones-bto-draft-v2";
+export const DRAFT_KEY = "smilestones-bto-draft-v3";
 
 /**
  * A blank slate: ages, wages and CPF start empty so the couple types in their own numbers.
@@ -45,7 +45,8 @@ export function defaultDraft(_s?: CoupleState | null): BtoDraft {
   const p = BTO_PROJECTS[0];
   const f = p.flats.find((x) => x.type === "4R")!;
   return {
-    projectId: p.id,
+    // "" = not chosen yet. The eligibility form asks for it; other screens fall back to the first project until then.
+    projectId: "",
     flatType: "4R",
     price: Math.round((f.minPrice + f.maxPrice) / 2 / 1000) * 1000,
     household: { ageA: 0, ageB: 0, firstTimers: "both", monthlyIncome: 0 },

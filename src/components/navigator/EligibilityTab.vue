@@ -30,14 +30,21 @@ const error = ref<string | null>(null);
 const midPrice = (f: { minPrice: number; maxPrice: number }) => Math.round((f.minPrice + f.maxPrice) / 2 / 1000) * 1000;
 const dollarsShort = (n: number) => fmtShort(n * 100);
 
+// the room type is only "picked" once the couple taps one (a project chosen earlier counts as picked)
+const flatPicked = ref(!!draft.value.projectId);
 function onProject(id: string) {
-  const proj = BTO_PROJECTS.find((x) => x.id === id)!;
+  const proj = BTO_PROJECTS.find((x) => x.id === id);
+  if (!proj) return;
   const f = proj.flats.find((x) => x.type === draft.value.flatType) ?? proj.flats[proj.flats.length - 1];
+  flatPicked.value = false;
   Object.assign(draft.value, { projectId: proj.id, flatType: f.type, price: midPrice(f), keysDate: null });
 }
 function onFlat(type: string) {
   const f = r.value.project.flats.find((x) => x.type === type);
-  if (f) Object.assign(draft.value, { flatType: f.type as FlatTypeId, price: midPrice(f) });
+  if (f) {
+    flatPicked.value = true;
+    Object.assign(draft.value, { flatType: f.type as FlatTypeId, price: midPrice(f) });
+  }
 }
 const flatOptions = computed(() =>
   r.value.project.flats.map((f) => ({ value: f.type, label: FLAT_TYPE_LABEL[f.type], hint: `${dollarsShort(f.minPrice)} to ${dollarsShort(f.maxPrice)}` })),
@@ -82,6 +89,8 @@ const PARENTS = [
 ];
 
 function check() {
+  if (!draft.value.projectId) return void (error.value = "Choose the BTO project you're interested in.");
+  if (!flatPicked.value) return void (error.value = "Choose the room type you want.");
   const { ageA, ageB } = draft.value.household;
   if (![ageA, ageB].every((a) => Number.isInteger(a) && a >= 18 && a <= 99)) return void (error.value = "Enter both of your ages (18 to 99).");
   if (draft.value.wageA + draft.value.wageB <= 0) return void (error.value = "Enter at least one monthly wage, so we can work out grants and loans.");
@@ -128,11 +137,12 @@ const qualifies = computed(() => a.value.items.filter((i) => i.status === "yes" 
       <SectionTitle>1. The flat you're eyeing</SectionTitle>
       <div class="flex flex-col gap-5">
         <Field v-slot="{ id }" label="BTO project">
-          <select :id="id" :class="inputCls" :value="r.project.id" @change="onProject(($event.target as HTMLSelectElement).value)">
+          <select :id="id" :class="inputCls" :value="draft.projectId" @change="onProject(($event.target as HTMLSelectElement).value)">
+            <option value="" disabled>Choose a project</option>
             <option v-for="x in BTO_PROJECTS" :key="x.id" :value="x.id">{{ x.name }} · {{ x.town }} · {{ x.classification }} ({{ x.launch }})</option>
           </select>
         </Field>
-        <ChoiceGroup :model-value="r.flat.type" :options="flatOptions" label="Room type" hint="Price ranges are from HDB's launch. You can fine-tune the price on the next tab." @update:model-value="onFlat($event as string)" />
+        <ChoiceGroup v-if="draft.projectId" :model-value="flatPicked ? r.flat.type : ''" :options="flatOptions" label="Room type" hint="Price ranges are from HDB's launch. You can fine-tune the price on the next tab." @update:model-value="onFlat($event as string)" />
       </div>
     </Card>
 

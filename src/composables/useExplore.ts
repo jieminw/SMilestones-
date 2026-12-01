@@ -1,6 +1,4 @@
 import { reactive, watch } from "vue";
-import { useApp } from "@/stores/app";
-import { activeSplit, potBalance } from "@/domain/selectors";
 import type { FlatChoice } from "@/lib/btoUi";
 
 export interface ExploreState {
@@ -15,24 +13,17 @@ export interface ExploreState {
   type: FlatChoice;
 }
 
-const KEY = "smilestones-explore-v1";
+// v2: older saved state was filled from the demo couple's savings pot, so it is left behind.
+const KEY = "smilestones-explore-v2";
 let state: ExploreState | null = null;
 
-/** The inputs the Explore tab needs from the couple, started from their BTO goal when they have one and kept per browser. */
+/**
+ * The inputs the Explore tab needs from the couple, kept per browser. Everything starts empty:
+ * how much they have saved is something they type in, never read from the demo ledger.
+ */
 export function useExplore(): ExploreState {
   if (state) return state;
-  const s = useApp().state;
-  const pot = s?.pots.find((p) => p.kind === "bto" && p.status === "active");
-  const saved = s && pot ? Math.round(potBalance(s, pot.id) / 100) : 0;
-  const split = s && pot ? activeSplit(s, pot.id) : undefined;
-  const initial: ExploreState = {
-    mode: saved > 0 ? "ready" : "start",
-    cash: saved,
-    monthly: split ? Math.round(split.monthly_total / 100) : 1_000,
-    town: null,
-    type: "4R",
-  };
-  const value = reactive<ExploreState>({ ...initial });
+  const value = reactive<ExploreState>({ mode: "start", cash: 0, monthly: 0, town: null, type: "4R" });
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) Object.assign(value, JSON.parse(raw));
