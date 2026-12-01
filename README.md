@@ -28,7 +28,6 @@ SMilestones does three things about it:
 | **Wallet and goals** | Shared goals with a monthly split both partners agree. Every balance is worked out from a ledger. |
 | **Timeline** | Puts what you have agreed to save against what falls due each month, and flags months where you would run short, with two ways to fix each one: save more each month, or move the dates. |
 | **Approvals** | Withdrawals and transfers between goals need the other partner to approve. |
-| **Fluffy** | A shared pet with levels and a monthly streak that grows as you save. |
 
 ## BTO Navigator
 
@@ -111,8 +110,6 @@ Both guides also link to the savings side of the app: a wedding or renovation go
 
 ![Timeline](docs/screenshots/timeline.jpg)
 
-![Fluffy, the shared pet](docs/screenshots/pet.jpg)
-
 ## Tech
 
 Vue 3, TypeScript, Vite 7, Tailwind CSS v4 and Vue Router. Tests use Vitest, with PGlite (Postgres in the process) for the database schema. The cloud mode uses Supabase (Postgres, Auth, row-level security) behind Vercel functions.
@@ -134,8 +131,8 @@ Cloud mode needs `ACCOUNTS_LAUNCHED` set to true, the keys in `.env.example`, an
 ## Project layout
 
 ```
-src/views/       one file per page (BTO Navigator, Wedding, Renovation, Wallet, Timeline, Fluffy, and more)
-src/domain/      pure logic: engine, BTO plan, eligibility, CPF, readiness, timeline, covers, reconcile, pet
+src/views/       one file per page (BTO Navigator, Wedding, Renovation, Wallet, Timeline, and more)
+src/domain/      pure logic: engine, BTO plan, eligibility, CPF, readiness, timeline, covers, reconcile
 src/data/        BTO projects, wedding and renovation directories and guides, planning-area map shapes, demo seed
 src/components/  UI, grouped by feature (navigator, pot, guide, art)
 src/stores/      app state (demo or cloud) and guide state
