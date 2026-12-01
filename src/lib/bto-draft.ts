@@ -34,32 +34,28 @@ export interface BtoDraft {
   scheme: DownpaymentScheme | "auto";
 }
 
-export const DRAFT_KEY = "smilestones-bto-draft";
+// v2: older drafts were pre-filled with demo numbers, so they are left behind.
+export const DRAFT_KEY = "smilestones-bto-draft-v2";
 
-export function defaultDraft(s?: CoupleState | null): BtoDraft {
+/**
+ * A blank slate: ages, wages and CPF start empty so the couple types in their own numbers.
+ * Nothing is copied from the demo couple's profiles. (The argument is kept so callers need not change.)
+ */
+export function defaultDraft(_s?: CoupleState | null): BtoDraft {
   const p = BTO_PROJECTS[0];
   const f = p.flats.find((x) => x.type === "4R")!;
-  const [a, b] = s?.profiles ?? [];
-  const wageA = a?.monthly_income ?? 4_000;
-  const wageB = b?.monthly_income ?? 4_000;
-  const firsts = [a?.first_timer, b?.first_timer];
   return {
     projectId: p.id,
     flatType: "4R",
     price: Math.round((f.minPrice + f.maxPrice) / 2 / 1000) * 1000,
-    household: {
-      ageA: a?.age ?? 28,
-      ageB: b?.age ?? 29,
-      firstTimers: firsts.every((x) => x !== false) ? "both" : firsts.some((x) => x) ? "one" : "none",
-      monthlyIncome: wageA + wageB,
-    },
+    household: { ageA: 0, ageB: 0, firstTimers: "both", monthlyIncome: 0 },
     particulars: defaultParticulars(),
     eligibilityDone: false,
     savedEligibility: null,
-    wageA,
-    wageB,
-    oaA: a?.cpf_oa != null ? Math.round(a.cpf_oa / 100) : 5_000,
-    oaB: b?.cpf_oa != null ? Math.round(b.cpf_oa / 100) : 5_000,
+    wageA: 0,
+    wageB: 0,
+    oaA: 0,
+    oaB: 0,
     includeFutureCpf: true,
     bookingDate: addMonths(localTodayISO(), 2),
     leaseMonths: 6,
@@ -80,8 +76,8 @@ export function resolveDraft(d: BtoDraft) {
   const leaseDate = addMonths(d.bookingDate, d.leaseMonths);
   const keysDate = d.keysDate ?? addMonths(d.bookingDate, project.waitingMonths);
   const people = [
-    { balance: dollars(d.oaA), monthlyWage: d.wageA, age: d.household.ageA },
-    { balance: dollars(d.oaB), monthlyWage: d.wageB, age: d.household.ageB },
+    { balance: dollars(d.oaA), monthlyWage: d.wageA, age: d.household.ageA || 30 },
+    { balance: dollars(d.oaB), monthlyWage: d.wageB, age: d.household.ageB || 30 },
   ];
   const today = localTodayISO();
   const oaAt = d.includeFutureCpf ? (iso: string) => projectCoupleOa(people, Math.max(monthsBetween(today, iso), 0)) : undefined;

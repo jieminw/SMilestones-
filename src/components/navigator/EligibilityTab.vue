@@ -23,8 +23,8 @@ const draft = useBtoDraft();
 const r = computed(() => resolveDraft(draft.value));
 const h = computed(() => draft.value.household);
 const p = computed(() => draft.value.particulars);
-const wageA = ref(String(draft.value.wageA));
-const wageB = ref(String(draft.value.wageB));
+const wageA = ref(draft.value.wageA ? String(draft.value.wageA) : "");
+const wageB = ref(draft.value.wageB ? String(draft.value.wageB) : "");
 const error = ref<string | null>(null);
 
 const midPrice = (f: { minPrice: number; maxPrice: number }) => Math.round((f.minPrice + f.maxPrice) / 2 / 1000) * 1000;
@@ -140,8 +140,8 @@ const qualifies = computed(() => a.value.items.filter((i) => i.status === "yes" 
       <SectionTitle>2. About the two of you</SectionTitle>
       <div class="flex flex-col gap-5">
         <div class="grid grid-cols-2 gap-4">
-          <Field v-slot="{ id }" label="Your age"><input :id="id" v-model.number="draft.household.ageA" type="number" inputmode="numeric" min="18" max="99" :class="inputCls" /></Field>
-          <Field v-slot="{ id }" label="Partner's age"><input :id="id" v-model.number="draft.household.ageB" type="number" inputmode="numeric" min="18" max="99" :class="inputCls" /></Field>
+          <Field v-slot="{ id }" label="Your age"><input :id="id" :value="draft.household.ageA || ''" @input="draft.household.ageA = Number(($event.target as HTMLInputElement).value)" type="number" inputmode="numeric" min="18" max="99" placeholder="e.g. 28" :class="inputCls" /></Field>
+          <Field v-slot="{ id }" label="Partner's age"><input :id="id" :value="draft.household.ageB || ''" @input="draft.household.ageB = Number(($event.target as HTMLInputElement).value)" type="number" inputmode="numeric" min="18" max="99" placeholder="e.g. 29" :class="inputCls" /></Field>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <Field v-slot="{ id }" label="Your gross monthly wage"><MoneyInput :id="id" :model-value="wageA" suffix="/ mo" @update:model-value="setWage('A', $event)" /></Field>

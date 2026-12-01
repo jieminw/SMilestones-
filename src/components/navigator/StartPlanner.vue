@@ -153,7 +153,7 @@ function start() {
             </li>
           </ul>
           <p class="mt-2 text-[12.5px] leading-snug text-muted">
-            These are the cash you would still need to put in. CPF is assumed to pay most of the downpayment, from {{ fmt((draft.oaA + draft.oaB) * 100) }} in your CPF now and {{ fmt(draft.household.monthlyIncome * 100) }} a month of household wages.
+            These are the cash you would still need to put in. CPF pays what it can of the downpayment, worked out from {{ fmt((draft.oaA + draft.oaB) * 100) }} in your CPF now and {{ fmt(draft.household.monthlyIncome * 100) }} a month of household wages.
             Change those on the Finances tab, because the answer depends on them a lot.
           </p>
         </div>

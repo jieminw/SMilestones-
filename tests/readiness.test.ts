@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { defaultDraft } from "@/lib/bto-draft";
 import { APPLY_TO_SELECTION_MONTHS, assess, earliest, grownPrice, monthlyNeeded, type Target } from "@/domain/btoReadiness";
 
-const d = defaultDraft(null);
+// the app's own default is blank (the couple types their numbers), so the tests fill in a couple
+const blank = defaultDraft(null);
+const d = { ...blank, wageA: 4_000, wageB: 4_000, household: { ...blank.household, ageA: 28, ageB: 29, monthlyIncome: 8_000 } };
 const target: Target = { flatType: "4R", price: 400_000, waitingMonths: 36 };
 const TODAY = "2026-10-25";
 // with no CPF to lean on, nearly everything has to come out of savings
