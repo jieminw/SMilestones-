@@ -38,7 +38,7 @@ const range = computed(() => ({ lo: Math.min(...picked.value.map((x) => x.offer.
 const rep = computed(() => [...picked.value].sort((a, b) => Math.abs((a.offer.min + a.offer.max) / 2 - typical.value) - Math.abs((b.offer.min + b.offer.max) / 2 - typical.value))[0]);
 const target = computed<Target | null>(() => (rep.value ? { flatType: rep.value.offer.type, price: typical.value, waitingMonths: median(picked.value.map((x) => x.p.waitingMonths)) } : null));
 
-const savings = computed(() => ({ cash: ex.cash, monthly: ex.monthly }));
+const savings = computed(() => ({ cash: 0, monthly: ex.monthly }));
 const found = computed(() => (target.value ? earliest(draft.value, target.value, savings.value, GROWTH) : null));
 const best = computed(() => found.value?.ready ?? null);
 const bookOnly = computed(() => (!found.value?.ready ? found.value?.canBook ?? null : null));
@@ -50,7 +50,7 @@ const whatIf = computed(() =>
   target.value
     ? WHEN.map((m) => {
         // the cash still to save each month for a booking m months away, and how much of the upfront bill CPF and grants take care of
-        const a = assess(draft.value, target.value!, { cash: ex.cash, monthly: 0 }, m, GROWTH);
+        const a = assess(draft.value, target.value!, { cash: 0, monthly: 0 }, m, GROWTH);
         const need = a.extraMonthly;
         return { m, need, upfront: a.plan.totalUpfront, cpf: a.plan.totalUpfront - a.plan.totalCash, onPace: need <= ex.monthly * 100, date: fmtMonth(addMonths(localTodayISO(), m)) };
       })

@@ -94,12 +94,12 @@ const reach = computed(() => {
   }
   return out;
 });
-const withinReach = computed(() => all.value.filter(({ p }) => reach.value.get(p.id)?.status !== "short").length);
 
 const results = computed(() =>
   all.value
     .filter(({ p, offer }) => {
       if (reachOnly.value && reach.value.get(p.id)?.status === "short") return false;
+      if (ex.town && p.town !== ex.town) return false;
       if (cap.value && offer.min >= cap.value) return false;
       if (cls.value && p.classification !== cls.value) return false;
       const s = q.value.trim().toLowerCase();
@@ -108,9 +108,10 @@ const results = computed(() =>
     .sort((a, b) => (sort.value === "price" ? a.offer.min - b.offer.min : sort.value === "wait" ? a.p.waitingMonths - b.p.waitingMonths : b.offer.units - a.offer.units)),
 );
 const resultIds = computed(() => new Set(results.value.map((r) => r.p.id)));
-const filtered = computed(() => !!q.value || !!cap.value || !!cls.value || reachOnly.value);
+const filtered = computed(() => !!ex.town || !!q.value || !!cap.value || !!cls.value || reachOnly.value);
 const clearAll = () => {
   q.value = "";
+  ex.town = null;
   cap.value = 0;
   cls.value = null;
   reachOnly.value = false;
@@ -123,8 +124,6 @@ const inTown = computed(() => all.value.filter(({ p }) => !ex.town || p.town ===
 const lowest = computed(() => [...all.value].sort((a, b) => a.offer.min - b.offer.min)[0]);
 const quickest = computed(() => [...all.value].sort((a, b) => a.p.waitingMonths - b.p.waitingMonths)[0]);
 const biggest = computed(() => [...all.value].sort((a, b) => b.offer.units - a.offer.units)[0]);
-const totalFlats = computed(() => all.value.reduce((a, x) => a + x.offer.units, 0));
-const towns = computed(() => new Set(BTO_PROJECTS.map((p) => p.town)).size);
 
 const pins = computed<MapPin[]>(() =>
   all.value.map(({ p, offer }) => ({
@@ -137,6 +136,8 @@ const pins = computed<MapPin[]>(() =>
     on: resultIds.value.has(p.id),
   })),
 );
+const townList = computed(() => [...new Set(BTO_PROJECTS.map((x) => x.town))].sort());
+const setTown = (t: string | null) => (ex.town = ex.town === t ? null : t);
 const pick = (id: string) => (open.value = BTO_PROJECTS.find((p) => p.id === id) ?? null);
 
 const picks = computed(() => [
@@ -172,13 +173,13 @@ function plan(p: BtoProject, f: BtoProject["flats"][number]) {
     </div>
 
     <!-- what you have -->
-    <section class="mt-5 grid grid-cols-4 items-end gap-6 rounded-[10px] border border-line bg-surface px-6 py-5">
-      <label class="block">
+    <section class="mt-5 grid items-end gap-6 rounded-[10px] border border-line bg-surface px-6 py-5" :class="ex.mode === 'ready' ? 'grid-cols-4' : 'grid-cols-3'">
+      <label v-if="ex.mode === 'ready'" class="block">
         <span class="flex items-center gap-2 text-[12.5px] font-medium text-muted"><span class="size-2 rounded-full bg-lime" />Saved so far</span>
         <MoneyInput v-model="cashText" class="mt-1.5" placeholder="0" />
       </label>
       <label class="block">
-        <span class="flex items-center gap-2 text-[12.5px] font-medium text-muted"><span class="size-2 rounded-full bg-who-a" />You add each month</span>
+        <span class="flex items-center gap-2 text-[12.5px] font-medium text-muted"><span class="size-2 rounded-full bg-who-a" />You two add each month, together</span>
         <MoneyInput v-model="monthlyText" class="mt-1.5" placeholder="0" suffix="/ month" />
       </label>
       <div>
@@ -195,34 +196,16 @@ function plan(p: BtoProject, f: BtoProject["flats"][number]) {
 
     <!-- ============ ready to apply ============ -->
     <template v-if="ex.mode === 'ready'">
-      <section v-reveal class="mt-6 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden rounded-[10px] bg-navy shadow-[var(--shadow-card)]">
-        <div class="p-9">
-          <p class="text-[13.5px] text-muted">Latest launches · Feb and Jun 2026</p>
-          <h2 class="font-serif mt-2 text-[38px] leading-[1.12]">You could afford {{ withinReach }} of the {{ all.length }} latest launches.</h2>
-          <p class="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-muted">That's with {{ fmt(ex.cash * 100) }} saved and {{ fmt(ex.monthly * 100) }} a month going in, after your CPF and any grants. These are the most recent prices HDB has published, so use them as a guide: the next launch will differ.</p>
-
-          <dl class="mt-8 divide-y divide-line border-y border-line text-[14.5px]">
-            <div class="flex items-baseline justify-between gap-4 py-3.5">
-              <dt class="text-muted">Cheapest {{ typeLabel }}<span class="text-ink"> · {{ lowest?.p.name }}</span></dt>
-              <dd class="tabular text-[20px] font-semibold">{{ lowest && fmtShort(lowest.offer.min * 100) }}</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-4 py-3.5">
-              <dt class="text-muted">{{ typeLabel }} flats on offer<span class="text-ink"> · {{ towns }} towns</span></dt>
-              <dd class="tabular text-[20px] font-semibold">{{ totalFlats.toLocaleString() }}</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-4 py-3.5">
-              <dt class="text-muted">Shortest wait<span class="text-ink"> · {{ quickest?.p.name }}</span></dt>
-              <dd class="tabular text-[20px] font-semibold">{{ quickest && yrs(quickest.p.waitingMonths) }} yrs</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-4 py-3.5">
-              <dt class="text-muted">Next launch<span class="text-ink"> · {{ UPCOMING_EXERCISE.label }}</span></dt>
-              <dd class="tabular text-[20px] font-semibold">{{ UPCOMING_EXERCISE.flats.toLocaleString() }} flats</dd>
-            </div>
-          </dl>
+      <section v-reveal class="mt-6 overflow-hidden rounded-[10px] bg-navy shadow-[var(--shadow-card)]">
+        <div class="px-8 pt-8">
+          <h2 class="font-serif text-[30px] leading-[1.1]">Where would you like <em class="text-who-a">home</em> to be?</h2>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <Chip :active="!ex.town" @click="ex.town = null">Anywhere</Chip>
+            <Chip v-for="t in townList" :key="t" :active="ex.town === t" @click="setTown(t)">{{ t }}</Chip>
+          </div>
         </div>
-
-        <div class="flex flex-col justify-center bg-[#10202a] px-5 py-5">
-          <SgMap :pins="pins" :upcoming="UPCOMING_EXERCISE.towns" :hovered="hovered" :selected="open?.id ?? null" @hover="hovered = $event" @pick="pick" />
+        <div class="flex flex-col justify-center bg-[#10202a] px-8 py-6 mt-6">
+          <SgMap :pins="pins" :upcoming="UPCOMING_EXERCISE.towns" :hovered="hovered" :selected-town="ex.town" :selected="open?.id ?? null" @hover="hovered = $event" @pick="pick" @town="setTown" />
           <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-white/65">
             <span v-for="(c, name) in CLASS_COLOUR" :key="name" class="flex items-center gap-2"><span class="size-2.5 rounded-full" :style="{ background: c }" />{{ name }}</span>
             <span class="flex items-center gap-2"><span class="size-3 rounded-full border border-dashed border-lime" />{{ UPCOMING_EXERCISE.label }} launch</span>
